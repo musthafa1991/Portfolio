@@ -1,9 +1,16 @@
 import React from "react";
 import MernauthImage from "../projects/Mern Auth.png";
 import letweChat from "../projects/letweChat.png";
-
+import Grocery from "../projects/Grocery.png";
 const Works: React.FC = () => {
   const WorkItems = [
+    {
+      title: "Green Cart",
+      description: "Grocery Ecommerce App",
+      imageUrl: Grocery,
+      websiteUrl: "https://grocery-frondend.vercel.app/",
+      githubUrl: "https://github.com/musthafa1991/Grocery_Ecommerce",
+    },
     {
       title: "Let We Chat",
       description: "Chat App",
