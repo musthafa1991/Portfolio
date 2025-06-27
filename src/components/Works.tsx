@@ -2,6 +2,7 @@ import React from "react";
 import MernauthImage from "../projects/Mern Auth.png";
 import letweChat from "../projects/letweChat.png";
 import Grocery from "../projects/Grocery.png";
+import VidCom from "../projects/VidCom.png";
 const Works: React.FC = () => {
   const WorkItems = [
     {
@@ -10,6 +11,13 @@ const Works: React.FC = () => {
       imageUrl: Grocery,
       websiteUrl: "https://grocery-frondend.vercel.app/",
       githubUrl: "https://github.com/musthafa1991/Grocery_Ecommerce",
+    },
+    {
+      title: "VidCom",
+      description: "Video&Chat App",
+      imageUrl: VidCom,
+      websiteUrl: "https://vidcom-550y.onrender.com/",
+      githubUrl: "https://github.com/musthafa1991/VidCom",
     },
     {
       title: "Let We Chat",
