@@ -1,23 +1,48 @@
-import React from "react";
-import About from "./components/About";
-import Home from "./components/Home";
-import Navbar from "./components/Navbar";
-import SocialLink from "./components/SocialLink";
-import Contact from "./components/Contact";
-import Works from "./components/Works";
-import Skill from "./components/Skills";
-const App: React.FC = () => {
-  return (
-    <div>
-      <Navbar />
-      <Home />
-      <About />
-      <Skill />
-      <Works />
-      <Contact />
-      <SocialLink />
-    </div>
-  );
-};
+import { BackToTop } from './components/layout/BackToTop'
+import { CustomCursor } from './components/layout/CustomCursor'
+import { Footer } from './components/layout/Footer'
+import { Navbar } from './components/layout/Navbar'
+import { ScrollProgress } from './components/layout/ScrollProgress'
+import { SmoothScroll } from './components/layout/SmoothScroll'
+import { SpaceBackground } from './components/three/SpaceBackground'
+import { About } from './sections/About'
+import { Approach } from './sections/Approach'
+import { Contact } from './sections/Contact'
+import { Experience } from './sections/Experience'
+import { Hero } from './sections/Hero'
+import { Projects } from './sections/Projects'
+import { Skills } from './sections/Skills'
 
-export default App;
+function App() {
+  return (
+    <SmoothScroll>
+      <SpaceBackground />
+      <div className="grain" aria-hidden="true" />
+      <div className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(ellipse_75%_80%_at_22%_42%,rgba(7,8,11,0.82),rgba(7,8,11,0.28)_58%,rgba(7,8,11,0.08)_100%)]" />
+      <div className="relative z-[2]">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-sand-400 focus:px-4 focus:py-2 focus:text-ink-950"
+        >
+          Skip to content
+        </a>
+        <ScrollProgress />
+        <Navbar />
+        <CustomCursor />
+        <main id="main">
+          <Hero />
+          <About />
+          <Skills />
+          <Projects />
+          <Experience />
+          <Approach />
+          <Contact />
+        </main>
+        <Footer />
+        <BackToTop />
+      </div>
+    </SmoothScroll>
+  )
+}
+
+export default App
