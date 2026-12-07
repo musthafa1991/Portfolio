@@ -1,4 +1,8 @@
 import { Html } from '@react-three/drei'
+import { skillBodies } from '../../data/skills'
+import { labelPortal } from '../../lib/labelPortal'
+
+const orbitPace = { current: 1 }
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useScroll } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
@@ -18,7 +22,6 @@ import {
 
 interface PlanetSpec {
   id: string
-  name: string
   orbit: number
   size: number
   color: string
@@ -29,11 +32,15 @@ interface PlanetSpec {
 }
 
 const planets: PlanetSpec[] = [
-  { id: 'ember', name: 'Inner planet', orbit: 0.82, size: 0.07, color: '#e4d2b0', speed: 0.46, start: 0.5 },
-  { id: 'tide', name: 'Blue planet', orbit: 1.28, size: 0.11, color: '#6f9eae', speed: 0.32, start: 2.05, moon: true },
-  { id: 'dune', name: 'Red planet', orbit: 1.78, size: 0.085, color: '#c47b62', speed: 0.22, start: 3.5 },
-  { id: 'halo', name: 'Ringed planet', orbit: 2.42, size: 0.18, color: '#c9a27a', speed: 0.13, start: 5.05, ring: true },
+  { id: 'ember', orbit: 0.82, size: 0.07, color: '#e4d2b0', speed: 0.46, start: 0.5 },
+  { id: 'tide', orbit: 1.28, size: 0.11, color: '#6f9eae', speed: 0.32, start: 2.05, moon: true },
+  { id: 'dune', orbit: 1.78, size: 0.085, color: '#c47b62', speed: 0.22, start: 3.5 },
+  { id: 'halo', orbit: 2.42, size: 0.18, color: '#c9a27a', speed: 0.13, start: 5.05, ring: true },
 ]
+
+function bodyLabel(id: string) {
+  return skillBodies.find((body) => body.id === id)?.label ?? id
+}
 
 function StarTunnel({ paused }: { paused: boolean }) {
   const points = useRef<Points>(null)
@@ -54,7 +61,7 @@ function StarTunnel({ paused }: { paused: boolean }) {
 
   useFrame((_, delta) => {
     if (paused || !points.current) return
-    points.current.rotation.z += delta * 0.012
+    points.current.rotation.z += delta * 0.012 * orbitPace.current
   })
 
   return (
@@ -86,7 +93,7 @@ function Galaxy({ paused }: { paused: boolean }) {
 
   useFrame((_, delta) => {
     if (paused || !points.current) return
-    points.current.rotation.y += delta * 0.04
+    points.current.rotation.y += delta * (orbitPace.current > 1 ? 0.7 : 0.04)
   })
 
   return (
@@ -142,19 +149,21 @@ function Moon({ paused }: { paused: boolean }) {
 
 function ignoreUiClick(event: ThreeEvent<MouseEvent>) {
   const target = event.nativeEvent.target
-  return target instanceof Element && Boolean(target.closest('a, button, input, textarea, select, label, form'))
+  return target instanceof Element && Boolean(target.closest('a, button, input, textarea, select, label, form, [data-skill-gate]'))
 }
 
 function Planet({
   planet,
   paused,
   focused,
+  sealed,
   onSelect,
   registry,
 }: {
   planet: PlanetSpec
   paused: boolean
   focused: boolean
+  sealed: boolean
   onSelect: (id: string) => void
   registry: MutableRefObject<Map<string, Object3D>>
 }) {
@@ -172,7 +181,7 @@ function Planet({
   }, [planet.id, registry])
 
   useFrame((_, delta) => {
-    if (!paused && pivot.current) pivot.current.rotation.y += delta * planet.speed
+    if (!paused && pivot.current) pivot.current.rotation.y += delta * planet.speed * orbitPace.current
     if (!body.current) return
     const next = MathUtils.lerp(body.current.scale.x, focused ? 1.22 : 1, 0.12)
     body.current.scale.setScalar(next)
@@ -192,7 +201,7 @@ function Planet({
       </mesh>
       <group ref={body} position={[planet.orbit, 0, 0]}>
         <mesh onClick={pick}>
-          <sphereGeometry args={[Math.max(planet.size * 1.7, 0.16), 16, 16]} />
+          <sphereGeometry args={[Math.max(planet.size * 2.8, 0.32), 16, 16]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
         <mesh>
@@ -207,13 +216,11 @@ function Planet({
         ) : null}
         {planet.moon ? <Moon paused={paused} /> : null}
         {focused ? <Shockwave /> : null}
-        {focused ? (
-          <Html position={[0, planet.size + 0.28, 0]} center distanceFactor={7} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
-            <span className="whitespace-nowrap rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-sand-50">
-              {planet.name}
-            </span>
+        {sealed ? null : (
+          <Html portal={labelPortal} position={[0, planet.size + 0.08, 0]} center zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
+            <span className="whitespace-nowrap text-[10px] uppercase tracking-[0.16em] text-sand-100">{bodyLabel(planet.id)}</span>
           </Html>
-        ) : null}
+        )}
       </group>
     </group>
   )
@@ -222,11 +229,13 @@ function Planet({
 function Sun({
   paused,
   focused,
+  sealed,
   onSelect,
   registry,
 }: {
   paused: boolean
   focused: boolean
+  sealed: boolean
   onSelect: (id: string) => void
   registry: MutableRefObject<Map<string, Object3D>>
 }) {
@@ -257,7 +266,7 @@ function Sun({
   return (
     <group ref={body}>
       <mesh onClick={pick}>
-        <sphereGeometry args={[0.46, 20, 20]} />
+        <sphereGeometry args={[0.58, 20, 20]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <mesh raycast={() => null}>
@@ -270,13 +279,11 @@ function Sun({
       </mesh>
       <pointLight color="#ffd9a8" intensity={18} distance={12} />
       {focused ? <Shockwave /> : null}
-      {focused ? (
-        <Html position={[0, 0.62, 0]} center distanceFactor={7} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
-          <span className="whitespace-nowrap rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-sand-50">
-            Sun
-          </span>
+      {sealed ? null : (
+        <Html portal={labelPortal} position={[0, 0.34, 0]} center zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
+          <span className="whitespace-nowrap text-[10px] uppercase tracking-[0.16em] text-sand-100">{bodyLabel('sun')}</span>
         </Html>
-      ) : null}
+      )}
     </group>
   )
 }
@@ -333,11 +340,13 @@ function CameraRig({
 function Universe({
   paused,
   focus,
+  sealed,
   onSelect,
   registry,
 }: {
   paused: boolean
   focus: string | null
+  sealed: boolean
   onSelect: (id: string) => void
   registry: MutableRefObject<Map<string, Object3D>>
 }) {
@@ -357,13 +366,20 @@ function Universe({
       <StarTunnel paused={paused} />
       <group ref={system} position={[1.2, -0.05, 0]} rotation={[0.58, 0.2, 0]}>
         <Galaxy paused={paused} />
-        <Sun paused={paused} focused={focus === 'sun'} onSelect={onSelect} registry={registry} />
+        <Sun
+          paused={paused}
+          focused={focus === 'sun'}
+          sealed={sealed}
+          onSelect={onSelect}
+          registry={registry}
+        />
         {planets.map((planet) => (
           <Planet
             key={planet.id}
             planet={planet}
             paused={paused}
             focused={focus === planet.id}
+            sealed={sealed}
             onSelect={onSelect}
             registry={registry}
           />
@@ -376,17 +392,40 @@ function Universe({
 export default function HeroCanvas() {
   const [hidden, setHidden] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
+  const [sealed, setSealed] = useState(false)
   const registry = useRef(new Map<string, Object3D>())
+  const openTimer = useRef(0)
   const paused = hidden
 
   useEffect(() => {
     const onChange = () => setHidden(document.hidden)
+    const onClose = () => {
+      window.clearTimeout(openTimer.current)
+      setFocus(null)
+      setSealed(false)
+    }
+    const onSpin = (event: Event) => {
+      orbitPace.current = (event as CustomEvent<boolean>).detail ? 6 : 1
+    }
     document.addEventListener('visibilitychange', onChange)
-    return () => document.removeEventListener('visibilitychange', onChange)
+    window.addEventListener('close-skill-body', onClose)
+    window.addEventListener('skill-orbit', onSpin)
+    return () => {
+      document.removeEventListener('visibilitychange', onChange)
+      window.removeEventListener('close-skill-body', onClose)
+      window.removeEventListener('skill-orbit', onSpin)
+      orbitPace.current = 1
+      window.clearTimeout(openTimer.current)
+    }
   }, [])
 
   const onSelect = (id: string) => {
-    setFocus((current) => (current === id ? null : id))
+    window.clearTimeout(openTimer.current)
+    setFocus(id)
+    openTimer.current = window.setTimeout(() => {
+      setSealed(true)
+      window.dispatchEvent(new CustomEvent('open-skill-body', { detail: id }))
+    }, 640)
   }
 
   return (
@@ -401,7 +440,7 @@ export default function HeroCanvas() {
     >
       <hemisphereLight color="#f6f1e8" groundColor="#10141c" intensity={0.28} />
       <ambientLight intensity={0.14} />
-      <Universe paused={paused} focus={focus} onSelect={onSelect} registry={registry} />
+      <Universe paused={paused} focus={focus} sealed={sealed} onSelect={onSelect} registry={registry} />
       <CameraRig paused={paused} focus={focus} clearFocus={() => setFocus(null)} registry={registry} />
     </Canvas>
   )

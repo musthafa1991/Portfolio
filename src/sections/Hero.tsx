@@ -11,18 +11,18 @@ export function Hero() {
   return (
     <section id="home" className="section relative flex min-h-[100svh] items-center overflow-hidden">
       <div className="shell relative pb-20 pt-28 lg:pb-24 lg:pt-32">
+        <motion.p
+          className="text-[11px] uppercase tracking-[0.28em] text-sand-400"
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          {profile.location}
+        </motion.p>
+        <h1 className="mt-5 whitespace-nowrap font-display text-[clamp(1.65rem,6.35vw,5.15rem)] font-medium leading-none tracking-[-0.04em] text-sand-50">
+          <TextReveal text={profile.name} />
+        </h1>
         <div className="max-w-xl">
-          <motion.p
-            className="text-[11px] uppercase tracking-[0.28em] text-sand-400"
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            {profile.location}
-          </motion.p>
-          <h1 className="mt-5 font-display text-[clamp(3.3rem,8vw,6.5rem)] font-medium leading-[0.92] tracking-[-0.035em] text-sand-50">
-            <TextReveal text={profile.name} />
-          </h1>
           <p className="mt-5 font-display text-2xl text-sand-300 sm:text-3xl">{profile.title}</p>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand-100 sm:text-xl">{profile.statement}</p>
           <p className="mt-4 max-w-xl leading-relaxed text-mist">{profile.introduction}</p>
@@ -53,7 +53,7 @@ export function Hero() {
             </a>
           </div>
           <p className="mt-8 max-w-sm text-xs uppercase tracking-[0.18em] text-mist">
-            Scroll to travel through the field. Click a planet or the sun.
+            Scroll to travel through the field.
           </p>
         </div>
       </div>

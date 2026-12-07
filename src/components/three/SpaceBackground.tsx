@@ -9,15 +9,16 @@ const HeroCanvas = lazy(() => import('./HeroCanvas'))
 export function SpaceBackground() {
   const reduce = usePrefersReducedMotion()
   const [supported] = useState(canUseWebGL)
-
   return (
-    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 z-0">
       {supported && !reduce ? (
-        <WebGLBoundary>
-          <Suspense fallback={<HeroFallback />}>
-            <HeroCanvas />
-          </Suspense>
-        </WebGLBoundary>
+        <div className="h-full w-full" aria-hidden="true">
+          <WebGLBoundary>
+            <Suspense fallback={<HeroFallback />}>
+              <HeroCanvas />
+            </Suspense>
+          </WebGLBoundary>
+        </div>
       ) : (
         <HeroFallback />
       )}

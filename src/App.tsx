@@ -11,6 +11,8 @@ import { Contact } from './sections/Contact'
 import { Experience } from './sections/Experience'
 import { Hero } from './sections/Hero'
 import { Projects } from './sections/Projects'
+import { SkillVortex } from './components/skills/SkillVortex'
+import { labelPortal } from './lib/labelPortal'
 import { Skills } from './sections/Skills'
 
 function App() {
@@ -26,8 +28,15 @@ function App() {
         >
           Skip to content
         </a>
+        <div
+          ref={(node) => {
+            if (node) labelPortal.current = node
+          }}
+          className="pointer-events-none fixed inset-0 z-40"
+        />
         <ScrollProgress />
         <Navbar />
+        <SkillVortex />
         <CustomCursor />
         <main id="main">
           <Hero />
