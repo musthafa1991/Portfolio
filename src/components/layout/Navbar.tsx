@@ -44,8 +44,8 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-        scrolled || open ? 'border-white/10 bg-ink-950/80 backdrop-blur-md' : 'border-transparent'
+      className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink-950 transition-colors duration-300 lg:bg-transparent ${
+        scrolled || open ? 'lg:border-white/10 lg:bg-ink-950/90 lg:backdrop-blur-md' : 'lg:border-transparent'
       }`}
     >
       <nav className="shell flex h-[4.5rem] items-center justify-between" aria-label="Primary">
@@ -93,9 +93,10 @@ export function Navbar() {
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={reduce ? undefined : { opacity: 0 }}
-            className="fixed inset-0 top-[4.5rem] z-[55] bg-ink-950/95 px-6 py-8 backdrop-blur-md lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-[4.5rem] z-[55] overflow-y-auto bg-ink-900 px-6 py-6 lg:hidden"
           >
-            <ul className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-sand-400">Menu</p>
+            <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
               {navigation.map((item) => (
                 <li key={item.id}>
                   <a
@@ -112,7 +113,9 @@ export function Navbar() {
                       }
                     }}
                     aria-current={active === item.id ? 'location' : undefined}
-                    className="block py-3 font-display text-3xl text-sand-50"
+                    className={`block py-4 font-display text-[2rem] leading-none ${
+                      active === item.id ? 'text-sand-300' : 'text-sand-50'
+                    }`}
                   >
                     {item.label}
                   </a>
